@@ -6,6 +6,7 @@ import Sidebar from "./components/Sidebar";
 import NoteEditor from "./components/NoteEditor";
 import NotePreview from "./components/NotePreview";
 import debounce from "./lib/debounce";
+import { useFileDialog } from "@reactuses/core";
 
 // import/export md files
 // UI documentation
@@ -16,6 +17,15 @@ function App() {
   const [markdown, setMarkdown] = useState<string>(""); // Markdown change
   const [docTitle, setDocTitle] = useState<string>(""); // Marikdown title change
   const [isEditing, setIsEditing] = useState<boolean>(false); // Title text input
+  const [files, open, reset] = useFileDialog(); // To open file explorer
+  let fileReader: FileReader; //Read the contents of files
+
+  // Import File
+  useEffect(() => {
+    if (files) {
+      chosenFileHandler(files[0]);
+    }
+  }, [files]);
 
   // Load saved notes from localStorage
   useEffect(() => {
@@ -100,6 +110,13 @@ function App() {
     }
   }
 
+  // Import (.md) File - Button
+  // Open file Explorer
+  // Options: 1 file limit and markdown only file types are accepted
+  async function importFileHandler(): Promise<void> {
+    open({ multiple: false, accept: ".md" });
+  }
+
   {
     /* ------ Sidebar-end ------ */
   }
@@ -149,7 +166,24 @@ function App() {
     /* ------ NoteEditor-end ------ */
   }
 
-  console.log(notes);
+  // View File title and content in NoteEditor and NotePreview
+  function readFileHandler(): void {
+    const content = fileReader.result; // Returns the file's contents if it's not null
+    if(content && files){
+      setMarkdown(content?.toString());
+      setDocTitle(files[0].name);
+    }
+  }
+
+  // Import File
+  function chosenFileHandler(file: Blob): void {
+    fileReader = new FileReader(); // Asynchronously read the contents of files
+    fileReader.onloadend = readFileHandler; //Loadend event to be triggred when the read is done
+    fileReader.readAsText(file); // Read the contents of the specified File
+  }
+
+  // https://dev.to/ilonacodes/frontend-shorts-how-to-read-content-from-the-file-input-in-react-1kfb
+  // https://reactuse.com/browser/usefiledialog/#usefiledialogoptions
 
   return (
     <>
@@ -162,6 +196,7 @@ function App() {
             onDelete={noteDeleteHandler}
             onNoteSelect={selectedNoteHandler}
             onNewNoteClick={createNewNoteHandler}
+            onImportFile={importFileHandler}
           />
         </aside>
         <section className="w-2/5">

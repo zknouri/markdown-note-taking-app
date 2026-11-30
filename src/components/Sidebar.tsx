@@ -3,6 +3,8 @@ import type { SidebarProps } from "../utils/types";
 import saveIcon from "../assets/svg/save-outline-icon.svg";
 import deleteIcon from "../assets/svg/recycle-bin-line-icon.svg";
 import createIcon from "../assets/svg/text-document-add-icon.svg";
+import importIcon from "../assets/svg/import-file-icon.svg";
+import exportIcon from "../assets/svg/export-file-icon.svg";
 import { useCallback, useState } from "react";
 import debounce from "../lib/debounce";
 
@@ -13,6 +15,7 @@ export default function Sidebar({
   onDelete,
   onNoteSelect,
   onNewNoteClick,
+  onImportFile,
 }: SidebarProps) {
   const [searchQuery, setSearchQueary] = useState<string>(""); // For results debouncing
   const [searchInput, setSearchInput] = useState<string>(""); // For input change
@@ -58,6 +61,22 @@ export default function Sidebar({
           <div className="flex gap-1 justify-center items-center">
             <img src={deleteIcon} alt="" className="size-6" />
             <span>Delete Document</span>
+          </div>
+        </button>
+        <button onClick={onImportFile}
+          className={`block bg-yellow-500 cursor-pointer hover:bg-yellow-400 rounded-md p-2 mb-2 font-bold text-stone-600`}
+        >
+          <div className="flex gap-1 justify-center items-center">
+            <img src={importIcon} alt="" className="size-6" />
+            <span>Import (.md) File</span>
+          </div>
+        </button>
+        <button
+          className={`block bg-emerald-500 cursor-pointer hover:bg-emerald-400 rounded-md p-2 mb-2 font-bold text-stone-600`}
+        >
+          <div className="flex gap-1 justify-center items-center">
+            <img src={exportIcon} alt="" className="size-6" />
+            <span>Export (.md) File</span>
           </div>
         </button>
       </div>

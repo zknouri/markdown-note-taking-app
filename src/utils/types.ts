@@ -11,6 +11,7 @@ export interface SidebarProps {
   onSave: (id: string | undefined) => void;
   onDelete: (id: string | undefined) => void;
   onNewNoteClick: () => void;
+  onImportFile: () => void;
   onNoteSelect: (id: string) => void;
 }
 
