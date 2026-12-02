@@ -16,6 +16,7 @@ export default function Sidebar({
   onNoteSelect,
   onNewNoteClick,
   onImportFile,
+  onExportFile,
 }: SidebarProps) {
   const [searchQuery, setSearchQueary] = useState<string>(""); // For results debouncing
   const [searchInput, setSearchInput] = useState<string>(""); // For input change
@@ -63,7 +64,8 @@ export default function Sidebar({
             <span>Delete Document</span>
           </div>
         </button>
-        <button onClick={onImportFile}
+        <button
+          onClick={onImportFile}
           className={`block bg-yellow-500 cursor-pointer hover:bg-yellow-400 rounded-md p-2 mb-2 font-bold text-stone-600`}
         >
           <div className="flex gap-1 justify-center items-center">
@@ -72,6 +74,7 @@ export default function Sidebar({
           </div>
         </button>
         <button
+          onClick={onExportFile}
           className={`block bg-emerald-500 cursor-pointer hover:bg-emerald-400 rounded-md p-2 mb-2 font-bold text-stone-600`}
         >
           <div className="flex gap-1 justify-center items-center">

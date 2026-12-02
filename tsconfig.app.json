@@ -4,7 +4,7 @@
     "target": "esnext",
     "lib": ["ESNext", "DOM"],
     "module": "esnext",
-    "types": ["vite/client"],
+    "types": ["vite/client", "@types/wicg-file-system-access"],
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
 

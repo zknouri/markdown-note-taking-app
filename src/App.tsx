@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useFileDialog } from "@reactuses/core";
 
 import type { Note } from "./utils/types";
 
@@ -6,7 +7,6 @@ import Sidebar from "./components/Sidebar";
 import NoteEditor from "./components/NoteEditor";
 import NotePreview from "./components/NotePreview";
 import debounce from "./lib/debounce";
-import { useFileDialog } from "@reactuses/core";
 
 // import/export md files
 // UI documentation
@@ -18,7 +18,7 @@ function App() {
   const [docTitle, setDocTitle] = useState<string>(""); // Marikdown title change
   const [isEditing, setIsEditing] = useState<boolean>(false); // Title text input
   const [files, open, reset] = useFileDialog(); // To open file explorer
-  let fileReader: FileReader; //Read the contents of files
+  let fileReader: FileReader; // Read the content of files
 
   // Import File
   useEffect(() => {
@@ -169,7 +169,7 @@ function App() {
   // View File title and content in NoteEditor and NotePreview
   function readFileHandler(): void {
     const content = fileReader.result; // Returns the file's contents if it's not null
-    if(content && files){
+    if (content && files) {
       setMarkdown(content?.toString());
       setDocTitle(files[0].name);
     }
@@ -177,13 +177,58 @@ function App() {
 
   // Import File
   function chosenFileHandler(file: Blob): void {
-    fileReader = new FileReader(); // Asynchronously read the contents of files
-    fileReader.onloadend = readFileHandler; //Loadend event to be triggred when the read is done
-    fileReader.readAsText(file); // Read the contents of the specified File
+    try {
+      fileReader = new FileReader(); // Asynchronously read the contents of files
+      fileReader.onloadend = readFileHandler; //Loadend event to be triggred when the read is done
+      fileReader.readAsText(file); // Read the contents of the specified File
+    } catch (error) {
+      console.log(error);
+    }
   }
 
-  // https://dev.to/ilonacodes/frontend-shorts-how-to-read-content-from-the-file-input-in-react-1kfb
-  // https://reactuse.com/browser/usefiledialog/#usefiledialogoptions
+  // Export File
+  async function exportFileHandler(): Promise<void> {
+    // For browsers supporting File System Access API
+    // Note: TypeScript doesn't support showSaveFilePicker method type yet
+    // Fix: install @types/wicg-file-system-access" dependency
+    // Fix: Add "@types/wicg-file-system-access" to types in tsconfig.node.json file
+    if ("showSaveFilePicker" in window) {
+      try {
+        const filePicker: FileSystemFileHandle =
+          await window.showSaveFilePicker({
+            suggestedName: docTitle
+              ? docTitle
+              : `Untitled-${Temporal.Now.plainDateTimeISO()}.md`,
+            types: [
+              {
+                description: "Markdown",
+                accept: { "text/markdown": [".md"] },
+              },
+            ],
+          });
+
+        const writable: FileSystemWritableFileStream =
+          await filePicker.createWritable();
+        await writable.write(markdown);
+        await writable.close();
+      } catch (error) {
+        console.log(error);
+      }
+      return;
+    }
+
+    // Direct download for non chromium browsers
+    const blob = new Blob([markdown], { type: "text/markdown" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = docTitle
+      ? docTitle
+      : `Untitled-${Temporal.Now.plainDateTimeISO()}.md`;
+    document.body.appendChild(link);
+    link.click();
+    URL.revokeObjectURL(url);
+  }
 
   return (
     <>
@@ -197,6 +242,7 @@ function App() {
             onNoteSelect={selectedNoteHandler}
             onNewNoteClick={createNewNoteHandler}
             onImportFile={importFileHandler}
+            onExportFile={exportFileHandler}
           />
         </aside>
         <section className="w-2/5">
