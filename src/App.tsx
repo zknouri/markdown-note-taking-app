@@ -8,7 +8,8 @@ import NoteEditor from "./components/NoteEditor";
 import NotePreview from "./components/NotePreview";
 import debounce from "./lib/debounce";
 
-// import/export md files
+// Unsaved state while edting(Auto saving)
+// Responsive design
 // UI documentation
 
 function App() {
@@ -34,6 +35,14 @@ function App() {
       setNotes(JSON.parse(notesData));
     }
   }, []);
+
+  // Auto saving selected Note content
+  useEffect(debounce(() => {
+    if (selectedNote) {
+      console.log("auto-saving");
+      noteSavingHandler(selectedNote.id);
+    }
+  }, 2000), [markdown])
 
   {
     /* ------ Sidebar-start ------ */
@@ -132,6 +141,11 @@ function App() {
   const markdownChangeHandler = useCallback(
     debounce((markd: string): void => {
       setMarkdown(markd);
+      // Auto saving
+      if (selectedNote) {
+        console.log("auto-saving");
+        noteSavingHandler(selectedNote.id);
+      }
     }, 300),
     [],
   );
@@ -179,7 +193,7 @@ function App() {
   function chosenFileHandler(file: Blob): void {
     try {
       fileReader = new FileReader(); // Asynchronously read the contents of files
-      fileReader.onloadend = readFileHandler; //Loadend event to be triggred when the read is done
+      fileReader.onloadend = readFileHandler; // Loadend event to be triggred when the read is done
       fileReader.readAsText(file); // Read the contents of the specified File
     } catch (error) {
       console.log(error);
@@ -218,16 +232,16 @@ function App() {
     }
 
     // Direct download for non chromium browsers
-    const blob = new Blob([markdown], { type: "text/markdown" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
+    const blob: Blob = new Blob([markdown], { type: "text/markdown" }); // Convert markdown to binary object(Blob)
+    const url: string = URL.createObjectURL(blob); // Generate temporary URL pointing to blob
+    const link: HTMLAnchorElement = document.createElement("a"); // Create anchor element
+    link.href = url; // Link temporary URL with the anchor element
     link.download = docTitle
       ? docTitle
-      : `Untitled-${Temporal.Now.plainDateTimeISO()}.md`;
-    document.body.appendChild(link);
-    link.click();
-    URL.revokeObjectURL(url);
+      : `Untitled-${Temporal.Now.plainDateTimeISO()}.md`; // Set file name
+    document.body.appendChild(link); // Add anchor element to the DOM
+    link.click(); // Click the anchor element to export the File in the browser's default
+    URL.revokeObjectURL(url); // Release the temporary URL
   }
 
   return (

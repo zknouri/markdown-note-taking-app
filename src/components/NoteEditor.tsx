@@ -14,11 +14,11 @@ export default function NoteEditor({
   onMarkdownTitleChange,
   onEditTitleClick,
 }: NoteEditorProps) {
-  const [markdownInput, setMarkdownInput] = useState<string>(markdown); // For markdown input change 
+  const [markdownInput, setMarkdownInput] = useState<string>(markdown); // For markdown input change
 
   useEffect(() => {
     // Updates input state when editing a selected markdown
-    setMarkdownInput(markdown); 
+    setMarkdownInput(markdown);
   }, [markdown]);
 
   // Title Edit - Button
