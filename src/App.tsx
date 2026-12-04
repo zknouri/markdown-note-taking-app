@@ -39,7 +39,6 @@ function App() {
   // Auto saving selected Note content
   useEffect(debounce(() => {
     if (selectedNote) {
-      console.log("auto-saving");
       noteSavingHandler(selectedNote.id);
     }
   }, 2000), [markdown])
