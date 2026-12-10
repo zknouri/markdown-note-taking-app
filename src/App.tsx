@@ -19,7 +19,7 @@ function App() {
   const [markdown, setMarkdown] = useState<string>(defaultNote.content); // Markdown change
   const [docTitle, setDocTitle] = useState<string>(defaultNote.title); // Marikdown title change
   const [isEditing, setIsEditing] = useState<boolean>(false); // Title text input
-  const [files, open, reset] = useFileDialog(); // To open file explorer
+  const [files, open] = useFileDialog(); // To open file explorer
   let fileReader: FileReader; // Read the content of files
 
   // Import File
