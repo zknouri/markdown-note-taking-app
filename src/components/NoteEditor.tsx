@@ -50,21 +50,21 @@ export default function NoteEditor({
   }
 
   return (
-    <>
+    <div className="h-full">
       <div className="flex w-full h-11.5 items-center gap-0.5 bg-stone-100 p-0.5">
         {isEditing ? (
           <input
             type="text"
             value={selectedNote && !isEditing ? selectedNote.title : title}
             onChange={(event) => onMarkdownTitleChange(event.target.value)}
-            className="p-2 border border-stone-500 rounded-md"
+            className="p-2 border border-stone-500 rounded-md max-sm:ml-14"
           />
         ) : (
           <input
             disabled
             type="text"
             value={selectedNote && isEditing ? selectedNote.title : title}
-            className="p-2 border border-stone-500 rounded-md"
+            className="p-2 border border-stone-500 rounded-md max-sm:ml-14"
           />
         )}
         <div className="flex gap-0.5">
@@ -109,11 +109,11 @@ export default function NoteEditor({
         value={markdownInput}
         name="markdown"
         autoFocus
-        className="w-full h-[95%] p-2 m-0 resize-none outline-0 border-0 overflow-x-hidden overflow-y-scroll"
+        className="w-full h-[95%] max-lg:h-[90%] p-2 m-0 resize-none outline-0 border-0 overflow-x-hidden overflow-y-scroll"
         placeholder="Start your markdown!"
       >
         {selectedNote ? selectedNote.content : ""}
       </textarea>
-    </>
+    </div>
   );
 }
